@@ -16,18 +16,26 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView
-)
-from rest_framework import permissions
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from rest_framework.routers import DefaultRouter
+from locales.views import LocalViewSet
+from servicios.views import ServicioViewSet
+from citas.views import CitaViewSet
+from usuarios.views import UsuariosViewSet
+
+router = DefaultRouter()
+router.register(r'usuarios', UsuariosViewSet, basename='usuarios')
+router.register(r'locales', LocalViewSet, basename='locales')
+router.register(r'servicios', ServicioViewSet, basename='servicios')
+router.register(r'citas', CitaViewSet, basename='citas')
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/token', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/', include('agenda.urls')),
+    path('api/', include(router.urls)),
+
+    # jwt
+    path('api/auth/', include('usuarios.urls')),
 
     # Documentation
     path('schema/', SpectacularAPIView.as_view(), name='schema'),
